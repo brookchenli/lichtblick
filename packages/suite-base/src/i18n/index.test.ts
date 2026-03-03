@@ -6,7 +6,6 @@
 import i18n from "i18next";
 
 import { defaultNS, initI18n, Language, sharedI18nObject, translations } from "./index";
-import { SESSION_STORAGE_I18N_LANGUAGE } from "../constants/browserStorageKeys";
 
 const mockLocalStorage = {
   getItem: jest.fn(),
@@ -44,11 +43,12 @@ describe("i18n module", () => {
   });
 
   describe("exports", () => {
-    it("When checking Language type, Then it should include 'en' as valid language", () => {
+    it("When checking Language type, Then it should include 'zh' and 'en' as valid languages", () => {
       // Given When
       const languages = Object.keys(translations) as Language[];
 
       // Then
+      expect(languages).toContain("zh");
       expect(languages).toContain("en");
     });
   });
@@ -62,12 +62,12 @@ describe("i18n module", () => {
         // Then
         expect(i18n.isInitialized).toBe(true);
         expect(i18n.language).toBeDefined();
-        expect(i18n.options.fallbackLng).toEqual(["en"]);
+        expect(i18n.options.fallbackLng).toEqual(["zh"]);
         expect(i18n.options.defaultNS).toBe("general");
         expect(i18n.options.interpolation?.escapeValue).toBe(false);
       });
 
-      it("When initI18n is called with browser context explicitly, Then it should use language detection", async () => {
+      it("When initI18n is called with browser context explicitly, Then it should force Chinese language", async () => {
         // Given
         const options = { context: "browser" as const };
 
@@ -76,12 +76,11 @@ describe("i18n module", () => {
 
         // Then
         expect(i18n.isInitialized).toBe(true);
-        expect(i18n.options.detection).toBeDefined();
-        expect(i18n.options.detection?.order).toContain("localStorage");
-        expect(i18n.options.detection?.order).toContain("navigator");
+        expect(i18n.options.detection).toBeUndefined();
+        expect(i18n.language).toBe("zh");
       });
 
-      it("When initI18n is called with browser context, Then it should configure localStorage detection", async () => {
+      it("When initI18n is called with browser context, Then it should not configure language detection", async () => {
         // Given
         const options = { context: "browser" as const };
 
@@ -89,9 +88,7 @@ describe("i18n module", () => {
         await initI18n(options);
 
         // Then
-        expect(i18n.options.detection?.caches).toContain("localStorage");
-        expect(i18n.options.detection?.lookupLocalStorage).toBe(SESSION_STORAGE_I18N_LANGUAGE);
-        expect(i18n.options.detection?.lookupSessionStorage).toBe(SESSION_STORAGE_I18N_LANGUAGE);
+        expect(i18n.options.detection).toBeUndefined();
       });
     });
 
@@ -106,7 +103,7 @@ describe("i18n module", () => {
         // Then
         expect(i18n.isInitialized).toBe(true);
         expect(i18n.options.detection).toBeUndefined();
-        expect(i18n.language).toMatch(/^en/);
+        expect(i18n.language).toBe("zh");
       });
 
       it("When initI18n is called with electron-main context, Then it should still configure basic options", async () => {
@@ -118,7 +115,7 @@ describe("i18n module", () => {
 
         // Then
         expect(i18n.options.resources).toBe(translations);
-        expect(i18n.options.fallbackLng).toEqual(["en"]);
+        expect(i18n.options.fallbackLng).toEqual(["zh"]);
         expect(i18n.options.defaultNS).toBe("general");
         expect(i18n.options.interpolation?.escapeValue).toBe(false);
       });
@@ -132,6 +129,8 @@ describe("i18n module", () => {
         // Then
         expect(i18n.hasResourceBundle("en", "general")).toBe(true);
         expect(i18n.getResourceBundle("en", "general")).toBeDefined();
+        expect(i18n.hasResourceBundle("zh", "general")).toBe(true);
+        expect(i18n.getResourceBundle("zh", "general")).toBeDefined();
       });
 
       it("When initI18n is called, Then it should set correct fallback language", async () => {
@@ -139,8 +138,8 @@ describe("i18n module", () => {
         await initI18n();
 
         // Then
-        expect(i18n.options.fallbackLng).toEqual(["en"]);
-        expect(i18n.language).toMatch(/^en/);
+        expect(i18n.options.fallbackLng).toEqual(["zh"]);
+        expect(i18n.language).toBe("zh");
       });
     });
 
@@ -188,7 +187,7 @@ describe("i18n module", () => {
   });
 
   describe("configuration constants", () => {
-    it("When checking cache configuration, Then it should use localStorage for caching", async () => {
+    it("When checking configuration, Then it should disable language detection", async () => {
       // Given
       await initI18n({ context: "browser" });
 
@@ -196,7 +195,7 @@ describe("i18n module", () => {
       const detectionOptions = i18n.options.detection;
 
       // Then
-      expect(detectionOptions?.caches).toContain("localStorage");
+      expect(detectionOptions).toBeUndefined();
     });
   });
 
@@ -209,10 +208,12 @@ describe("i18n module", () => {
         // When
         const isReady = i18n.isInitialized;
         const hasEnglish = i18n.hasResourceBundle("en", defaultNS);
+        const hasChinese = i18n.hasResourceBundle("zh", defaultNS);
 
         // Then
         expect(isReady).toBe(true);
         expect(hasEnglish).toBe(true);
+        expect(hasChinese).toBe(true);
         expect(i18n.language).toBeDefined();
         expect(i18n.t).toBeDefined();
       });

@@ -47,7 +47,6 @@ import isDesktopApp from "@lichtblick/suite-base/util/isDesktopApp";
 import {
   AutoUpdate,
   ColorSchemeSettings,
-  LanguageSettings,
   LaunchDefault,
   MessageFramerate,
   StepSize,
@@ -127,7 +126,6 @@ export function AppSettingsDialog(
               <TimeFormat orientation={smUp ? "horizontal" : "vertical"} />
               <MessageFramerate />
               <StepSize />
-              <LanguageSettings />
               {supportsAppUpdates && <AutoUpdate />}
               {!isDesktopApp() && <LaunchDefault />}
               {isDesktopApp() && <RosPackagePath />}

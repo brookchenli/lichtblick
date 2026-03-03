@@ -44,7 +44,7 @@ import { formatTime } from "@lichtblick/suite-base/util/formatTime";
 import { formatTimeRaw } from "@lichtblick/suite-base/util/time";
 
 const MESSAGE_RATES = [1, 3, 5, 10, 15, 20, 30, 60];
-const LANGUAGE_OPTIONS: { key: Language; value: string }[] = [{ key: "en", value: "English" }];
+const LANGUAGE_OPTIONS: { key: Language; value: string }[] = [{ key: "zh", value: "简体中文" }];
 
 const useStyles = makeStyles()((theme) => ({
   checkbox: {
@@ -395,7 +395,7 @@ export function RosPackagePath(): React.ReactElement {
 
 export function LanguageSettings(): React.ReactElement {
   const { t, i18n } = useTranslation("appSettings");
-  const [selectedLanguage = "en", setSelectedLanguage] = useAppConfigurationValue<Language>(
+  const [selectedLanguage = "zh", setSelectedLanguage] = useAppConfigurationValue<Language>(
     AppSetting.LANGUAGE,
   );
   const onChangeLanguage = useCallback(
